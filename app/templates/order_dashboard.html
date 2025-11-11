@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Order System • Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;          
+      --panel:#111827;       
+      --panel-2:#0b1220;     
+      --card:#0b1220;
+      --text:#e5e7eb;       
+      --muted:#9ca3af;      
+      --brand:#14b8a6;      
+      --brand-2:#60a5fa;    
+      --ok:#22c55e;          
+      --bad:#ef4444;         
+    }
+    body{
+      background: linear-gradient(120deg, var(--bg), #0a1222 35%, #09101c 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app-shell{
+      display:grid; grid-template-columns: 260px 1fr; gap: 24px;
+      max-width: 1300px; margin: 32px auto; padding: 0 16px;
+    }
+    .sidebar{
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; margin-bottom: 18px;
+      font-weight:700; letter-spacing:.2px;
+    }
+    .brand i{ color: var(--brand); }
+    .brand small{ color: var(--muted); font-weight:400; }
+    .nav-item{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px; border-radius:12px; color:var(--text);
+      text-decoration:none; transition:.15s ease;
+    }
+    .nav-item:hover{ background: rgba(255,255,255,.05); transform: translateX(2px); }
+    .main{
+      display:grid; gap: 24px;
+    }
+    .panel{
+      background: radial-gradient(1200px 400px at -20% -20%, rgba(20,184,166,.12), transparent 40%),
+                  radial-gradient(1200px 400px at 120% 120%, rgba(96,165,250,.12), transparent 40%),
+                  linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .panel h5{ margin-bottom: 14px; }
+    .badge-dot{
+      width:10px; height:10px; border-radius:50%;
+      display:inline-block; margin-right:8px;
+    }
+    .status-ok{ background: var(--ok); box-shadow: 0 0 0 4px rgba(34,197,94,.15); }
+    .status-bad{ background: var(--bad); box-shadow: 0 0 0 4px rgba(239,68,68,.15); }
+    .muted{ color: var(--muted); }
+    .btn-brand{
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      border: none; color: #051221; font-weight:600;
+    }
+    .btn-brand:hover{ filter: brightness(1.05); }
+    .code {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 10px 12px; font-family: ui-monospace, Menlo, monospace;
+      color: #e8eefc;
+    }
+    .table{
+      color: var(--text);
+    }
+    .table td, .table th {
+      color: #ffffff !important;
+}
+
+    .table>:not(caption)>*>*{ background: transparent!important; border-bottom-color: rgb(255, 255, 255); }
+    .footer{
+      color: var(--muted); font-size: .9rem; text-align:center; margin-top: 4px;
+    }
+    .link{ color: var(--brand-2); text-decoration:none; }
+    .link:hover{ text-decoration: underline; }
+    .tiny{ font-size: .9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+ 
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="bi bi-bag-check-fill fs-4"></i>
+        <div>
+          Order System<br><small>Demo Dashboard</small>
+        </div>
+      </div>
+      <div class="mb-2 tiny">API Base URL</div>
+      <div class="input-group mb-3">
+        <span class="input-group-text bg-transparent text-light border-secondary"><i class="bi bi-globe2"></i></span>
+        <input id="apiBase" type="text" class="form-control bg-transparent text-light border-secondary" placeholder="http://127.0.0.1:8000">
+      </div>
+      <div class="d-grid gap-2 mb-3">
+        <button id="saveApi" class="btn btn-brand">Save API URL</button>
+      </div>
+      <div class="tiny">Tip: for Minikube, use the <b>NodePort URL</b> (e.g., <span class="code">http://192.168.49.2:31555</span>).</div>
+      <hr class="border-secondary my-4">
+      <a class="nav-item" href="#order">
+        <i class="bi bi-plus-square"></i> New Order
+      </a>
+      <a class="nav-item" href="#health">
+        <i class="bi bi-activity"></i> System Health
+      </a>
+      <a class="nav-item" href="#recent">
+        <i class="bi bi-clock-history"></i> Recent Orders
+      </a>
+      
+    </aside>
+
+    
+    <main class="main">
+     
+      <section class="panel" id="health">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0"><i class="bi bi-activity me-2"></i>System Health</h5>
+          <div>
+            <span id="healthDot" class="badge-dot status-bad"></span>
+            <span id="healthText" class="muted">unknown</span>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button id="btnHealth" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Check Now</button>
+          <button id="btnAuto" class="btn btn-outline-light btn-sm"><i class="bi bi-play-circle me-1"></i>Auto (5s)</button>
+          <span class="tiny ms-2">Health endpoint: <span class="code">GET /health</span></span>
+        </div>
+      </section>
+
+    
+      <section class="panel" id="order">
+        <h5><i class="bi bi-plus-square me-2"></i>Place Order</h5>
+        <form id="orderForm" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Customer ID</label>
+            <input id="customer" type="text" class="form-control bg-transparent text-light border-secondary" placeholder="C001" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">SKU</label>
+            <input id="sku" type="text" class="form-control bg-transparent text-light border-secondary" placeholder="SKU-1" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Quantity</label>
+            <input id="qty" type="number" min="1" class="form-control bg-transparent text-light border-secondary" value="1" required>
+          </div>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-brand" type="submit"><i class="bi bi-send me-2"></i>Send Order</button>
+            <span class="tiny">Orders POST to <span class="code">/orders</span></span>
+          </div>
+        </form>
+        <div id="orderMsg" class="mt-3 tiny"></div>
+      </section>
+
+    
+      <section class="panel" id="recent">
+        <h5 class="mb-3"><i class="bi bi-clock-history me-2"></i>Recent Orders</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr class="text-uppercase tiny">
+                <th>Time</th>
+                <th>Customer</th>
+                <th>SKU</th>
+                <th>Qty</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTable">
+             
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  
+    const $ = (sel)=>document.querySelector(sel);
+    const apiInput = $("#apiBase");
+    const healthDot = $("#healthDot");
+    const healthText = $("#healthText");
+    const btnHealth = $("#btnHealth");
+    const btnAuto = $("#btnAuto");
+    const orderForm = $("#orderForm");
+    const orderMsg = $("#orderMsg");
+    const ordersTable = $("#ordersTable");
+
+    const LS_KEY = "order_api_base";
+    let API_BASE = localStorage.getItem(LS_KEY) || "http://127.0.0.1:8000";
+    apiInput.value = API_BASE;
+
+    $("#saveApi").addEventListener("click", ()=>{
+      API_BASE = apiInput.value.trim().replace(/\/+$/,"");
+      localStorage.setItem(LS_KEY, API_BASE);
+      toast(`Saved API: ${API_BASE}`);
+    });
+
+    function toast(msg){
+      orderMsg.innerHTML = `<span class="text-info">${msg}</span>`;
+      setTimeout(()=> orderMsg.textContent = "", 3000);
+    }
+
+    function setHealth(ok, detail){
+      if(ok){
+        healthDot.classList.remove("status-bad");
+        healthDot.classList.add("status-ok");
+        healthText.textContent = detail || "healthy";
+      }else{
+        healthDot.classList.remove("status-ok");
+        healthDot.classList.add("status-bad");
+        healthText.textContent = detail || "unreachable";
+      }
+    }
+
+    async function checkHealth(){
+      try{
+        const r = await fetch(`${API_BASE}/health`, {headers:{'Accept':'application/json'}});
+        if(!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        const label = data.status || data.message || "ok";
+        setHealth(true, label);
+      }catch(e){
+        setHealth(false, "down");
+      }
+    }
+
+    
+    const recent = [];
+    function pushOrderRow(o){
+      recent.unshift({...o, at: new Date().toLocaleTimeString()});
+      if(recent.length > 10) recent.pop();
+      renderOrders();
+    }
+    function renderOrders(){
+      ordersTable.innerHTML = recent.map(o=>`
+        <tr>
+          <td class="tiny">${o.at}</td>
+          <td>${o.customer_id}</td>
+          <td><span class="code">${o.sku}</span></td>
+          <td>${o.quantity}</td>
+          <td><span class="badge text-bg-dark border border-secondary">queued</span></td>
+        </tr>
+      `).join("");
+    }
+
+   
+    orderForm.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const payload = {
+        customer_id: $("#customer").value.trim(),
+        sku: $("#sku").value.trim(),
+        quantity: parseInt($("#qty").value, 10)
+      };
+      try{
+        const r = await fetch(`${API_BASE}/orders`, {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload)
+        });
+        const data = await r.json().catch(()=>({}));
+        if(r.ok){
+          pushOrderRow(payload);
+          toast(`Order queued ✓`);
+        }else{
+          throw new Error(data?.detail || `HTTP ${r.status}`);
+        }
+      }catch(err){
+        orderMsg.innerHTML = `<span class="text-danger">Failed: ${err.message}</span>`;
+      }
+    });
+
+   
+    btnHealth.addEventListener("click", checkHealth);
+    let autoId=null;
+    btnAuto.addEventListener("click", ()=>{
+      if(autoId){
+        clearInterval(autoId); autoId=null;
+        btnAuto.innerHTML = `<i class="bi bi-play-circle me-1"></i>Auto (5s)`;
+        toast("Auto health OFF");
+      }else{
+        autoId = setInterval(checkHealth, 5000);
+        btnAuto.innerHTML = `<i class="bi bi-pause-circle me-1"></i>Stop Auto`;
+        checkHealth();
+        toast("Auto health ON (5s)");
+      }
+    });
+
+    
+    checkHealth();
+  </script>
+</body>
+</html>
